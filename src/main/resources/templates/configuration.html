@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configuration · TinyTopics</title><link rel="stylesheet" href="/style.css"></head><body>
+<header th:replace="~{fragments/navigation :: header('configuration')}"></header>
+<div class="page-heading"><h2>Configuration</h2></div>
+<section class="card"><h3>Ports in use</h3><dl class="details"><div><dt>UI / management port</dt><dd th:text="${uiPort}"></dd></div><div><dt>Read-only REST API port</dt><dd th:text="${apiPort}"></dd></div></dl><p>The UI / management port serves the administration pages and read/write API.</p></section>
+</body></html>

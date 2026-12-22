@@ -2,6 +2,9 @@ const parameterField = document.getElementById('parameterNames');
 let textParameterNames = document.getElementById('type').value === 'text' ? parameterField.value : '';
 
 function updateGeneratorParameters() {
+    const scheduleHelp = document.getElementById('event-schedule-help');
+    if (scheduleHelp) scheduleHelp.hidden = document.getElementById('type').value !== 'generated'
+        || document.getElementById('generatorName').value !== 'event-schedule';
     const help = document.getElementById('aqi-settings-help');
     if (help) help.hidden = document.getElementById('type').value !== 'generated'
         || document.getElementById('generatorName').value !== 'aqi-forecast';
@@ -21,5 +24,7 @@ function showType() {
     else updateGeneratorParameters();
     const help = document.getElementById('aqi-settings-help');
     if (text && help) help.hidden = true;
+    const scheduleHelp = document.getElementById('event-schedule-help');
+    if (text && scheduleHelp) scheduleHelp.hidden = true;
 }
 showType();

@@ -34,6 +34,10 @@ class HttpPortsIntegrationTest {
     @DynamicPropertySource static void ports(DynamicPropertyRegistry registry) {
         registry.add("server.port", () -> PORTS[0]);
         registry.add("tt.admin-http-port", () -> PORTS[1]);
+        registry.add("tt.application-version.version", () -> "test-version-42");
+        registry.add("tt.application-version.author", () -> "Test Author");
+        registry.add("tt.application-version.copyright-year", () -> "2042");
+        registry.add("tt.application-version.website", () -> "https://example.org/tinytopics");
     }
     private static int[] freePorts() {
         try (var first=new ServerSocket(0); var second=new ServerSocket(0)) {
@@ -69,7 +73,7 @@ class HttpPortsIntegrationTest {
         assertEquals(404,get(PORTS[0],path+"/port-topic").statusCode());
     }
     @Test void uiFormsAndAssetsStayOnAdminPort() throws Exception {
-        for (String path : new String[]{"/","/topics/new","/style.css","/confirmations.js"}) {
+        for (String path : new String[]{"/","/topics/new","/events","/configuration","/help","/style.css","/confirmations.js","/event-dialog.js","/license-dialog.js"}) {
             assertEquals(200,get(PORTS[1],path).statusCode(),path);
             assertEquals(404,get(PORTS[0],path).statusCode(),path);
         }
@@ -78,6 +82,34 @@ class HttpPortsIntegrationTest {
         assertEquals(302,saved.statusCode());
         assertEquals(200,get(PORTS[1],"/topics/ui-port-topic").statusCode());
         assertEquals(302,request(PORTS[1],"POST","/topics/ui-port-topic/delete","","application/x-www-form-urlencoded").statusCode());
+    }
+    @Test void navigationConfigurationAndHelpReflectRuntime() throws Exception {
+        String topics=get(PORTS[1],"/").body();
+        for(String title:new String[]{"TinyTopics","Topics","Events","Configuration","Help"}) assertTrue(topics.contains(title));
+        String configuration=get(PORTS[1],"/configuration").body();
+        assertTrue(configuration.contains("Ports in use"));
+        assertTrue(configuration.contains(Integer.toString(PORTS[0])));
+        assertTrue(configuration.contains(Integer.toString(PORTS[1])));
+        String help=get(PORTS[1],"/help").body();
+        assertTrue(help.contains("Application Overview"));
+        assertTrue(help.contains("TinyTopics provides static and dynamic content to applications that need bite-sized information."));
+        assertTrue(help.contains("Application Version"));
+        assertTrue(help.contains("test-version-42"));
+        assertTrue(help.contains("Test Author"));
+        assertTrue(help.contains("2042"));
+        assertTrue(help.contains("href=\"https://example.org/tinytopics\""));
+        for(String label:new String[]{"Version","Author","Copyright year","Website"}) assertTrue(help.contains("<dt>"+label+"</dt>"));
+        assertTrue(help.contains("Application License"));
+        assertTrue(help.contains("TinyTopics is licensed under GPL 3."));
+        assertTrue(help.contains("<dialog id=\"license-dialog\""));
+        assertTrue(help.contains("View License"));
+        assertTrue(help.contains("Version 3, 29 June 2007"));
+        assertTrue(help.contains("END OF TERMS AND CONDITIONS"));
+        assertTrue(help.contains("How to Apply These Terms to Your New Programs"));
+        assertTrue(help.contains("<button value=\"close\" autofocus>Close</button>"));
+        String events=get(PORTS[1],"/events").body();
+        assertTrue(events.contains("<dialog id=\"create-event-dialog\""));
+        assertTrue(events.contains("aria-controls=\"create-event-dialog\""));
     }
     @Test void rejectsInvalidOrEqualPorts() {
         assertThrows(IllegalArgumentException.class,()->HttpPortConfiguration.validatePorts(8088,8088));
@@ -94,7 +126,7 @@ class HttpPortsIntegrationTest {
         var json=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
         assertEquals("TinyTopics API",json.path("info").path("title").asText());
         assertEquals("/",json.path("servers").get(0).path("url").asText());
-        assertEquals(4,json.path("paths").size());
+        assertEquals(7,json.path("paths").size());
         var operation=json.path("paths").path("/api/v1/tinyTopicResult/{id}").path("get");
         var parameters=operation.path("parameters");
         boolean lengthFound=false, formatFound=false;

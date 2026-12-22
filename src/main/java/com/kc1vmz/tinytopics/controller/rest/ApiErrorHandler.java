@@ -30,7 +30,9 @@ public class ApiErrorHandler {
         return ResponseEntity.status(ex.getStatusCode()).body(Map.of("errorMessage",ex.getReason()==null ? "Request failed" : ex.getReason()));
     }
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String,String>> malformed() { return ResponseEntity.badRequest().body(Map.of("errorMessage","Malformed topic JSON")); }
+    public ResponseEntity<Map<String,String>> malformed() { return ResponseEntity.badRequest().body(Map.of("errorMessage","Malformed request JSON")); }
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String,String>> uploadTooLarge() { return ResponseEntity.status(413).body(Map.of("errorMessage","CSV file must be at most 2 MB")); }
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String,String>> conflict() { return ResponseEntity.status(409).body(Map.of("errorMessage","Topic conflicts with existing data")); }
 }

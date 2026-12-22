@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Help · TinyTopics</title><link rel="stylesheet" href="/style.css"></head><body>
+<header th:replace="~{fragments/navigation :: header('help')}"></header>
+<div class="page-heading"><h2>Help</h2></div>
+<section class="card"><h3>Application Overview</h3><p>TinyTopics provides static and dynamic content to applications that need bite-sized information.</p><p><a href="/swagger-ui.html">REST API documentation</a></p></section>
+<section class="card"><h3>Application Version</h3><dl class="details"><div><dt>Version</dt><dd th:text="${applicationVersion.version}"></dd></div><div><dt>Author</dt><dd th:text="${applicationVersion.author}"></dd></div><div><dt>Copyright year</dt><dd th:text="${applicationVersion.copyrightYear}"></dd></div><div><dt>Website</dt><dd><a th:href="${applicationVersion.website}" th:text="${applicationVersion.website}"></a></dd></div></dl></section>
+<section class="card"><h3>Application License</h3><p>TinyTopics is licensed under GPL 3.</p><button id="view-license-button" type="button" aria-haspopup="dialog" aria-controls="license-dialog">View License</button></section>
+<dialog id="license-dialog" class="confirmation-dialog license-dialog" aria-labelledby="license-title">
+<h2 id="license-title">GNU General Public License, version 3</h2>
+<pre id="license-text" class="license-text" tabindex="0" role="region" aria-label="GPL 3 license text" th:text="${licenseText}"></pre>
+<form method="dialog" class="dialog-actions"><button value="close" autofocus>Close</button></form>
+</dialog>
+<script src="/license-dialog.js" defer></script>
+</body></html>

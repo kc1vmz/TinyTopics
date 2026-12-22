@@ -43,6 +43,8 @@
         if (dialog.open) return;
         pendingForm = form;
         trigger = event.submitter || document.activeElement;
+        dialog.querySelector('#confirmation-title').textContent = form.dataset.confirmTitle || 'Confirm deletion';
+        dialog.querySelector('button[value="confirm"]').textContent = form.dataset.confirmLabel || 'Delete topic';
         const topic = form.dataset.confirmTopic;
         dialog.querySelector('#confirmation-message').textContent = topic
             ? `Delete topic “${topic}”? This permanently removes its definition and saved values.`

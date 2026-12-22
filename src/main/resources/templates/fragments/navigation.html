@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<header class="application-header" th:fragment="header(active)">
+    <h1><a class="application-title" href="/">TinyTopics</a></h1>
+    <nav class="main-menu" aria-label="Main menu">
+        <a href="/" th:classappend="${active == 'topics' ? 'selected' : ''}" th:attr="aria-current=${active == 'topics' ? 'page' : null}">Topics</a>
+        <a href="/events" th:classappend="${active == 'events' ? 'selected' : ''}" th:attr="aria-current=${active == 'events' ? 'page' : null}">Events</a>
+        <a href="/configuration" th:classappend="${active == 'configuration' ? 'selected' : ''}" th:attr="aria-current=${active == 'configuration' ? 'page' : null}">Configuration</a>
+        <a href="/help" th:classappend="${active == 'help' ? 'selected' : ''}" th:attr="aria-current=${active == 'help' ? 'page' : null}">Help</a>
+    </nav>
+</header>
+</body></html>
